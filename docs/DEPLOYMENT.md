@@ -39,7 +39,7 @@
 3. **Authorization callback URL**: `https://nuclearmindsys.github.io/DentalisFolio/oauth-github.html`
    (الصفحة الثابتة `public/oauth-github.html` تعيد توجيه `code/state` إلى المنصة بأسماء `gh_code/gh_state` حتى لا تتعارض مع PKCE الخاص بـ Supabase).
 4. احتفظ بـ **Client ID** (يُستخدم في متغيرات البناء `VITE_GITHUB_CLIENT_ID`) و**Client Secret** (سرّ للدوال فقط).
-5. الصلاحية المطلوبة وقت الموافقة: `public_repo` فقط (إنشاء/كتابة مستودعات عامة في حساب الطبيب).
+5. الصلاحيات المطلوبة وقت الموافقة: `public_repo` (إنشاء/كتابة مستودعات عامة في حساب الطبيب) + `workflow` (لازم لدفع ملف `.github/workflows/deploy.yml` الذي ينشر موقع الطبيب على GitHub Pages تلقائياً).
 
 > إن أعاد GitHub خطأ 403 عند تفعيل Pages على مستودع الطبيب، غيّر الصلاحية إلى `repo` في `githubAuthorizeUrl` (`src/platform/platformUtils.ts`) وأعد البناء — راجع «استكشاف الأخطاء».
 
@@ -105,7 +105,7 @@ npm run preview
 ## 7) كيف تُفعَّل صفحة الطبيب؟
 
 1. الطبيب يسجّل بجوجل على المنصة → يملأ التهيئة (معرّف `site_key` + بياناته) → يُنشأ صف في `sites` (RLS: يرى/يعدّل صفّه فقط).
-2. يضغط «ربط GitHub» → OAuth (`public_repo`) → يعود إلى `oauth-github.html` → المنصة تستدعي `github-link`:
+2. يضغط «ربط GitHub» → OAuth (`public_repo workflow`) → يعود إلى `oauth-github.html` → المنصة تستدعي `github-link`:
    - تنشئ المستودع في **حساب الطبيب** وتفعّل Pages، وتدفع القالب + `data/site.json`.
    - GitHub Actions في مستودع الطبيب تنشر الموقع خلال ~1–2 دقيقة: `https://<login>.github.io/` أو `https://<login>.github.io/DentalisFolio/`.
 3. كل حفظ من لوحة التحكم (ملف شخصي/حالات/صور) → `sync-site` تدفع commit إلى مستودع الطبيب → إعادة نشر تلقائية.
@@ -117,7 +117,7 @@ npm run preview
 |---|---|
 | «Server secrets for GitHub OAuth are missing» | لم تُضبط أسرار الدوال (`supabase secrets set ...`) |
 | `Template manifest not reachable (404)` | المنصة لم تُنشر بعد على `PLATFORM_URL` أو `PLATFORM_URL` غير صحيح |
-| `Could not enable GitHub Pages (403)` | صلاحية `public_repo` لا تكفي في حسابك — اطلب `repo` في `githubAuthorizeUrl` وأعد الربط |
+| `Could not enable GitHub Pages (403)` أو رسالة نقص صلاحية `workflow` | تأكد أن `githubAuthorizeUrl` يطلب `public_repo workflow` ثم أعد الربط ووافق على الصلاحيتين |
 | «No free repository name» | الطبيب يملك مسبقاً مستودعات `<login>.github.io` و`DentalisFolio` و`DentalisFolio-Site`؛ أعد تسمية أحدها أو احذفه |
 | GitHub Pages لا يُحدَّث بعد الحفظ | انتظر 1–2 دقيقة؛ افتح تبويب Actions في مستودع الطبيب للتأكد؛ راجع أن الدالة دفعت commit بنجاح |
 | صفحة الطبيب تُظهر «تعذّر تحميل بيانات الموقع» | أول نشر لم يكتمل بعد (أو workflow النشر فشل) — راجع Actions ثم أعد المحاولة |

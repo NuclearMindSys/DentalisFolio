@@ -85,12 +85,17 @@ export function buildPagesCaseUrl(pagesUrl: string, caseId: string): string {
   return buildQrTargetUrl(pagesUrl, 'case', caseId);
 }
 
-/** GitHub OAuth authorize URL (scope: public_repo only). */
+/**
+ * GitHub OAuth authorize URL.
+ * Scopes: `public_repo` (create & write the doctor's public repository) and
+ * `workflow` (required by GitHub to commit `.github/workflows/deploy.yml`,
+ * which powers the automatic GitHub Pages deployment of the doctor's site).
+ */
 export function githubAuthorizeUrl(clientId: string, redirectUri: string, state: string): string {
   const params = new URLSearchParams({
     client_id: clientId,
     redirect_uri: redirectUri,
-    scope: 'public_repo',
+    scope: 'public_repo workflow',
     state,
     allow_signup: 'true',
   });

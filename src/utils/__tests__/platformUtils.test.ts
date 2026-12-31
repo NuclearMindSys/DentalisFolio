@@ -54,14 +54,14 @@ describe('buildPagesCaseUrl', () => {
 });
 
 describe('githubAuthorizeUrl', () => {
-  it('requests only public_repo scope with redirect_uri and state', () => {
+  it('requests public_repo + workflow scopes with redirect_uri and state', () => {
     const url = new URL(
       githubAuthorizeUrl('client-123', 'https://platform.example/oauth-github.html', 'abc')
     );
     expect(url.origin + url.pathname).toBe('https://github.com/login/oauth/authorize');
     expect(url.searchParams.get('client_id')).toBe('client-123');
     expect(url.searchParams.get('redirect_uri')).toBe('https://platform.example/oauth-github.html');
-    expect(url.searchParams.get('scope')).toBe('public_repo');
+    expect(url.searchParams.get('scope')).toBe('public_repo workflow');
     expect(url.searchParams.get('state')).toBe('abc');
     expect(url.searchParams.get('allow_signup')).toBe('true');
   });

@@ -188,14 +188,44 @@ Deno.serve(async (req) => {
         repo = existingRepo;
         const info = await getRepoInfo(token, owner, repo);
         branch = info.default_branch || 'main';
-        await enablePages(token, owner, repo);
       } else {
         repo = await chooseRepoName(token, login);
         const created = await createRepo(token, repo);
         branch = created.default_branch || 'main';
-        await enablePages(token, owner, repo);
         provisioned = true;
       }
+
+      const pagesUrl = pagesUrlFor(owner, repo);
+      const encrypted = await encryptSecret(token, ENC_KEY);
+
+      // Persist the linked repository + encrypted token BEFORE pushing files:
+      // if a later step fails (e.g. a missing OAuth scope), retrying reuses this
+      // repository instead of trying to allocate a new name (which would fail
+      // because all candidate names already exist).
+      const { error: credError } = await admin.from('github_credentials').upsert({
+        site_id: site.id,
+        token_enc: encrypted,
+        github_login: login,
+        scopes: 'public_repo workflow',
+        updated_at: new Date().toISOString(),
+      });
+      if (credError) throw credError;
+
+      const { error: linkError } = await admin
+        .from('sites')
+        .update({
+          github_owner: owner,
+          github_repo: repo,
+          github_branch: branch,
+          pages_url: pagesUrl,
+          status: 'provisioning',
+          error_message: null,
+          updated_at: new Date().toISOString(),
+        })
+        .eq('id', site.id);
+      if (linkError) throw linkError;
+
+      await enablePages(token, owner, repo);
 
       const template = await fetchTemplate();
       const siteJson = buildSiteJson({
@@ -222,25 +252,9 @@ Deno.serve(async (req) => {
         provisioned ? 'Initial DentalisFolio site' : 'Refresh DentalisFolio site shell'
       );
 
-      const pagesUrl = pagesUrlFor(owner, repo);
-      const encrypted = await encryptSecret(token, ENC_KEY);
-
-      const { error: credError } = await admin.from('github_credentials').upsert({
-        site_id: site.id,
-        token_enc: encrypted,
-        github_login: login,
-        scopes: 'public_repo',
-        updated_at: new Date().toISOString(),
-      });
-      if (credError) throw credError;
-
       const { error: updateError } = await admin
         .from('sites')
         .update({
-          github_owner: owner,
-          github_repo: repo,
-          github_branch: branch,
-          pages_url: pagesUrl,
           status: 'live',
           error_message: null,
           updated_at: new Date().toISOString(),
@@ -259,14 +273,16 @@ Deno.serve(async (req) => {
         templateVersion: template.manifest.version,
       });
     } catch (provisionError) {
+      const raw = errorMessage(provisionError, 'GitHub provisioning failed.');
+      const friendly =
+        /workflow/i.test(raw) && /scope|refus|denied|permission/i.test(raw)
+          ? "GitHub OAuth token is missing the 'workflow' scope required to add the Pages deploy workflow. Click 'Link GitHub' again and approve the new permission."
+          : raw;
       await admin
         .from('sites')
-        .update({
-          status: 'error',
-          error_message: errorMessage(provisionError, 'GitHub provisioning failed.'),
-        })
+        .update({ status: 'error', error_message: friendly })
         .eq('id', site.id);
-      throw provisionError;
+      throw new Error(friendly);
     }
   } catch (err) {
     return jsonResponse({ error: errorMessage(err, 'Unexpected error.') }, 500);
