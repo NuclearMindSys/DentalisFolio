@@ -4,6 +4,10 @@ dist/
 *.local
 *.tsbuildinfo
 
+# Supabase CLI local state
+supabase/.temp/
+.branches/
+
 # Environment files (keep .env.example tracked)
 .env
 .env.*
