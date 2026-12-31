@@ -33,6 +33,40 @@ const GH_STATE_KEY = 'dentalisfolio_gh_state';
 
 type Notice = { type: 'ok' | 'err'; text: string };
 
+/**
+ * Reads OAuth callback errors that Supabase puts in the URL (query or hash),
+ * removes them from the address bar and reports whether an auth `code` was
+ * present (so a failed code exchange can be surfaced instead of silently
+ * showing the landing page again). The `code` itself is left untouched for
+ * supabase-js to exchange.
+ */
+function readInitialAuthState(): { error: string | null; hadCode: boolean } {
+  if (typeof window === 'undefined') return { error: null, hadCode: false };
+  const search = new URLSearchParams(window.location.search);
+  const hash = new URLSearchParams(window.location.hash.replace(/^#/, ''));
+  const error =
+    search.get('error_description') ||
+    hash.get('error_description') ||
+    search.get('error') ||
+    hash.get('error');
+  const hadCode = search.has('code') || hash.has('access_token');
+
+  if (error || search.has('error') || hash.has('error')) {
+    for (const key of ['error', 'error_description', 'error_code']) {
+      search.delete(key);
+      hash.delete(key);
+    }
+    const qs = search.toString();
+    const hs = hash.toString();
+    window.history.replaceState(
+      null,
+      '',
+      `${window.location.pathname}${qs ? `?${qs}` : ''}${hs ? `#${hs}` : ''}`
+    );
+  }
+  return { error: error ? String(error) : null, hadCode };
+}
+
 function BrandMark({ size = 'md' }: { size?: 'md' | 'lg' }) {
   const cls =
     size === 'lg'
@@ -219,8 +253,14 @@ export default function PlatformApp() {
   const [siteLoading, setSiteLoading] = useState(false);
   const [githubBusy, setGithubBusy] = useState(false);
   const [loginBusy, setLoginBusy] = useState(false);
-  const [notice, setNotice] = useState<Notice | null>(null);
+  const initialAuth = useRef(readInitialAuthState()).current;
+  const [notice, setNotice] = useState<Notice | null>(() =>
+    initialAuth.error
+      ? { type: 'err', text: `تعذّر إكمال تسجيل الدخول: ${initialAuth.error}` }
+      : null
+  );
   const ghHandled = useRef(false);
+  const authCodeChecked = useRef(false);
 
   useEffect(() => {
     document.documentElement.lang = 'ar';
@@ -251,6 +291,33 @@ export default function PlatformApp() {
       listener.subscription.unsubscribe();
     };
   }, [sb]);
+
+  // If we came back from the OAuth provider with a code but no session was
+  // created (e.g. signups disabled / code expired), show a clear message
+  // instead of silently returning to the landing page.
+  useEffect(() => {
+    if (!authReady || authCodeChecked.current) return;
+    authCodeChecked.current = true;
+    if (initialAuth.hadCode) {
+      if (!session) {
+        setNotice({
+          type: 'err',
+          text: 'تعذّر إكمال تسجيل الدخول بجوجل — أعد المحاولة، وإن تكرر الخطأ أخبرنا بما يظهر.',
+        });
+      }
+      const search = new URLSearchParams(window.location.search);
+      if (search.has('code') || search.has('state')) {
+        search.delete('code');
+        search.delete('state');
+        const qs = search.toString();
+        window.history.replaceState(
+          null,
+          '',
+          `${window.location.pathname}${qs ? `?${qs}` : ''}${window.location.hash}`
+        );
+      }
+    }
+  }, [authReady, session, initialAuth]);
 
   const loadSite = useCallback(
     async (userId: string) => {

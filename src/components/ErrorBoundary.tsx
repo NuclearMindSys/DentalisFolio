@@ -25,6 +25,22 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
 
   componentDidCatch(error: Error, info: ErrorInfo): void {
     console.error('DentalisFolio crashed:', error, info);
+
+    // Stale-chunk errors after a deployment (old cached index.html asking for a
+    // chunk that no longer exists) are fixed by one automatic reload.
+    const message = `${error?.message ?? ''} ${this.state.message}`;
+    if (/dynamically imported module|Importing a module script failed|Loading chunk \d+ failed|ChunkLoadError/i.test(message)) {
+      try {
+        const key = 'dentalisfolio_chunk_reload_at';
+        const last = Number(window.sessionStorage.getItem(key) ?? '0');
+        if (!last || Date.now() - last > 30_000) {
+          window.sessionStorage.setItem(key, String(Date.now()));
+          window.location.reload();
+        }
+      } catch {
+        window.location.reload();
+      }
+    }
   }
 
   render(): ReactNode {
