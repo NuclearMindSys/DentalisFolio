@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>DentalisFolio — GitHub OAuth</title>
+  </head>
+  <body style="font-family: system-ui, sans-serif; background: #f6f8f7; color: #0f172a; display: flex; min-height: 100vh; align-items: center; justify-content: center">
+    <p>جارٍ العودة إلى DentalisFolio…</p>
+    <script>
+      // GitHub OAuth lands here (redirect_uri). Forward code/state as gh_code/gh_state
+      // to the platform root so they never collide with Supabase's own `?code=` (PKCE).
+      (function () {
+        var params = new URLSearchParams(window.location.search);
+        var out = new URLSearchParams();
+        if (params.get('code')) out.set('gh_code', params.get('code'));
+        if (params.get('state')) out.set('gh_state', params.get('state'));
+        if (params.get('error')) out.set('gh_error', params.get('error'));
+        var base = new URL('./', window.location.href);
+        base.search = out.toString();
+        base.hash = '';
+        window.location.replace(base.toString());
+      })();
+    </script>
+  </body>
+</html>

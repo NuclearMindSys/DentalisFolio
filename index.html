@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0D5C53" />
+    <title>DentalisFolio — منصة المواقع المهنية لأطباء الأسنان</title>
+    <meta
+      name="description"
+      content="DentalisFolio — منصة مجانية تمنح كل طبيب أسنان موقعاً خاصاً على GitHub Pages بحسابه، مع باركود لكل حالة سريرية، معرض حالات ثنائي اللغة، وإحصائيات تفاعل. سجّل بجوجل وابدأ."
+    />
+    <meta name="author" content="NuclearMindSys" />
+    <!-- Social previews (generic platform branding). After connecting a custom domain, replace these relative URLs with absolute ones. -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="DentalisFolio" />
+    <meta property="og:title" content="DentalisFolio — موقعك المهني وحالاتك على GitHub" />
+    <meta
+      property="og:description"
+      content="سجّل بجوجل، اربط GitHub الخاص بك، وأضف حالاتك — DentalisFolio ينشئ موقعك وباركوداتك تلقائياً. مجاني بالكامل."
+    />
+    <meta property="og:image" content="./og-image.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="DentalisFolio — موقعك المهني وحالاتك على GitHub" />
+    <meta
+      name="twitter:description"
+      content="سجّل بجوجل، اربط GitHub الخاص بك، وأضف حالاتك — DentalisFolio ينشئ موقعك وباركوداتك تلقائياً. مجاني بالكامل."
+    />
+    <meta name="twitter:image" content="./og-image.png" />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
+    <link rel="manifest" href="./site.webmanifest" />
+    <script>
+      // Apply saved language + theme before first paint to avoid a flash of the wrong theme.
+      (function () {
+        try {
+          var storedTheme =
+            localStorage.getItem('dentalisfolio_theme') || localStorage.getItem('dentfolio_theme');
+          var dark =
+            storedTheme === 'dark' ||
+            (!storedTheme && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+          if (dark) document.documentElement.classList.add('dark');
+          var storedLang =
+            localStorage.getItem('dentalisfolio_lang') || localStorage.getItem('dentfolio_lang');
+          if (storedLang === 'ar' || storedLang === 'en') {
+            document.documentElement.lang = storedLang;
+            document.documentElement.dir = storedLang === 'ar' ? 'rtl' : 'ltr';
+          }
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body class="bg-[#F6F8F7] text-slate-900 antialiased dark:bg-[#0B1312] dark:text-slate-100">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

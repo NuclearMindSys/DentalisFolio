@@ -1,0 +1,34 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    --brand-primary: #0D5C53;
+    --brand-primary-dark: #09423C;
+    --brand-accent: #C4A052;
+    --brand-surface: #F6F8F7;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    font-family: "Segoe UI", "Tahoma", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+
+  html[lang="en"] {
+    font-family: "Inter", "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+}
+
+.font-display {
+  font-family: Georgia, "Times New Roman", serif;
+}
+
+/* Subtle dot-grid accent for medical precision aesthetic */
+.bg-clinical-grid {
+  background-image: radial-gradient(rgba(13, 92, 83, 0.11) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+
+.dark .bg-clinical-grid {
+  background-image: radial-gradient(rgba(45, 212, 191, 0.08) 1px, transparent 1px);
+}

@@ -1,0 +1,87 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dentalisfolio.example/schemas/case.schema.json",
+  "title": "DentalisFolio Clinical Case payload",
+  "description": "Shape of a clinical case stored in the doctor's data/site.json and sent to the publish-case Edge Function. Missing fields are normalised by DentalisFolio; id + title are required. Never include patient identifiers.",
+  "type": "object",
+  "required": ["id", "title"],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-zA-Z0-9_-]{1,64}$",
+      "description": "Stable case id used in URLs and QR codes (e.g. '001' or 'case-2026-001'). Never change it after a QR has been printed."
+    },
+    "code": {
+      "type": "string",
+      "description": "Display code such as 'CASE 001'. Defaults to 'CASE <ID>'."
+    },
+    "specialty": {
+      "enum": ["restorative", "endodontics", "implantology", "oral_surgery", "prosthodontics"],
+      "default": "restorative"
+    },
+    "date": { "type": "string", "examples": ["2026-12"] },
+    "toothRegion": { "type": "string", "examples": ["#11 - #21", "#46"] },
+    "visits": { "$ref": "#/$defs/localized" },
+    "title": { "$ref": "#/$defs/localizedTitle" },
+    "subtitle": { "$ref": "#/$defs/localized" },
+    "chiefComplaint": { "$ref": "#/$defs/localized" },
+    "examination": { "$ref": "#/$defs/localized" },
+    "diagnosis": { "$ref": "#/$defs/localized" },
+    "treatmentPlan": { "$ref": "#/$defs/localized" },
+    "procedure": {
+      "type": "object",
+      "properties": {
+        "ar": { "type": "array", "items": { "type": "string" } },
+        "en": { "type": "array", "items": { "type": "string" } }
+      },
+      "additionalProperties": false
+    },
+    "outcome": { "$ref": "#/$defs/localized" },
+    "beforeImage": {
+      "type": "string",
+      "description": "Public image URL (e.g. Supabase Storage public URL) or repo path './cases/001-before.jpg'. Never base64, never PHI."
+    },
+    "afterImage": { "type": "string" },
+    "gallery": {
+      "type": "array",
+      "description": "Optional treatment stages.",
+      "items": {
+        "type": "object",
+        "required": ["image"],
+        "properties": {
+          "image": { "type": "string" },
+          "caption": { "$ref": "#/$defs/localized" }
+        },
+        "additionalProperties": false
+      }
+    },
+    "schematicType": {
+      "enum": ["anterior_composite", "endo_retreatment", "immediate_implant"],
+      "default": "anterior_composite",
+      "description": "Fallback vector illustration when beforeImage/afterImage are absent."
+    }
+  },
+  "additionalProperties": true,
+  "$defs": {
+    "localized": {
+      "type": "object",
+      "properties": {
+        "ar": { "type": "string" },
+        "en": { "type": "string" }
+      },
+      "additionalProperties": false
+    },
+    "localizedTitle": {
+      "type": "object",
+      "properties": {
+        "ar": { "type": "string", "minLength": 1 },
+        "en": { "type": "string", "minLength": 1 }
+      },
+      "additionalProperties": false,
+      "anyOf": [
+        { "required": ["ar"] },
+        { "required": ["en"] }
+      ]
+    }
+  }
+}

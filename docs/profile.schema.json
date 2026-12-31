@@ -1,0 +1,69 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dentalisfolio.example/schemas/profile.schema.json",
+  "title": "DentalisFolio public profile payload",
+  "description": "Shape of the doctor's public profile stored in sites.profile and copied into data/site.json of his GitHub site. Missing fields are normalised to empty defaults by the platform; optional link fields (photoUrl, cvUrl, bookingUrl, clinicMapUrl) can be left empty to hide them. Only publish information that is safe to show publicly.",
+  "type": "object",
+  "required": ["name"],
+  "properties": {
+    "name": { "$ref": "#/$defs/localizedTitle" },
+    "shortInitials": {
+      "type": "string",
+      "maxLength": 4,
+      "description": "Monogram shown in the header/avatar, e.g. 'MR'. Defaults to initials derived from name.en."
+    },
+    "title": { "$ref": "#/$defs/localized", "description": "Professional title, e.g. 'General Dentist | Clinical Cases Portfolio'." },
+    "tagline": { "$ref": "#/$defs/localized" },
+    "bio": { "$ref": "#/$defs/localized" },
+    "phoneDisplay": { "type": "string", "examples": ["+20 100 123 4567"] },
+    "phoneRaw": { "type": "string", "examples": ["+201001234567"], "description": "Used in tel: links." },
+    "whatsappRaw": { "type": "string", "examples": ["201001234567"], "description": "Digits only, used in wa.me links." },
+    "email": { "type": "string", "format": "email" },
+    "clinicName": { "$ref": "#/$defs/localized" },
+    "clinicAddress": { "$ref": "#/$defs/localized" },
+    "clinicMapQuery": { "type": "string", "description": "Google Maps search text used when clinicMapUrl is empty." },
+    "clinicMapUrl": { "type": "string", "description": "Explicit map/directions URL (optional; empty string hides the map button)." },
+    "photoUrl": { "type": "string", "description": "Public photo URL or ./path in the site's public/ folder." },
+    "cvUrl": { "type": "string", "description": "Public CV/resume link (optional)." },
+    "bookingUrl": { "type": "string", "description": "Appointment booking link, e.g. https://booking.example/?src=dentalisfolio (optional)." },
+    "defaultBaseUrl": { "type": "string", "description": "Public base URL of the doctor's DentalisFolio site (used for QR codes and vCard)." },
+    "socials": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "href"],
+        "properties": {
+          "id": { "enum": ["instagram", "facebook", "linkedin", "youtube", "tiktok"] },
+          "label": { "$ref": "#/$defs/localized" },
+          "handle": { "type": "string" },
+          "href": { "type": "string", "description": "Full public profile URL." }
+        },
+        "additionalProperties": false
+      },
+      "description": "Replaces the local socials list when provided (invalid entries are skipped; an empty array hides all social cards)."
+    }
+  },
+  "additionalProperties": true,
+  "$defs": {
+    "localized": {
+      "type": "object",
+      "properties": {
+        "ar": { "type": "string" },
+        "en": { "type": "string" }
+      },
+      "additionalProperties": false
+    },
+    "localizedTitle": {
+      "type": "object",
+      "properties": {
+        "ar": { "type": "string", "minLength": 1 },
+        "en": { "type": "string", "minLength": 1 }
+      },
+      "additionalProperties": false,
+      "anyOf": [
+        { "required": ["ar"] },
+        { "required": ["en"] }
+      ]
+    }
+  }
+}

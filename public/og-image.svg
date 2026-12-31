@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0D5C53"/>
+      <stop offset="55%" stop-color="#0B4B44"/>
+      <stop offset="100%" stop-color="#082E2A"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="85%" cy="12%" r="45%">
+      <stop offset="0%" stop-color="#C4A052" stop-opacity="0.32"/>
+      <stop offset="100%" stop-color="#C4A052" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1200" height="630" fill="url(#bg)"/>
+  <rect width="1200" height="630" fill="url(#glow)"/>
+  <rect x="28" y="28" width="1144" height="574" rx="36" fill="none" stroke="#C4A052" stroke-opacity="0.35" stroke-width="2"/>
+
+  <g transform="translate(150 190)">
+    <rect x="-75" y="-75" width="150" height="150" rx="40" fill="#FFFFFF" fill-opacity="0.10" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/>
+    <g transform="scale(2.6)" fill="#FFFFFF">
+      <path d="M-7.5 -9.5 C-11.5 -9.5 -13 -5.2 -11.5 -1 C-10.4 2.2 -9.3 5.5 -8.2 10.2 C-7.5 13 -5.2 13.4 -4.1 10.8 L-2.1 5.6 C-1.4 3.8 1.4 3.8 2.1 5.6 L4.1 10.8 C5.2 13.4 7.5 13 8.2 10.2 C9.3 5.5 10.4 2.2 11.5 -1 C13 -5.2 11.5 -9.5 7.5 -9.5 C4.6 -9.5 2.4 -7.7 0 -7.7 C-2.4 -7.7 -4.6 -9.5 -7.5 -9.5 Z"/>
+    </g>
+  </g>
+
+  <text x="275" y="182" font-family="Segoe UI, Arial, sans-serif" font-weight="700" font-size="26" letter-spacing="4" fill="#E2C578">DENTALISFOLIO</text>
+  <text x="275" y="262" font-family="Georgia, Segoe UI, serif" font-weight="700" font-size="62" fill="#FFFFFF">Your Dental Identity.</text>
+  <text x="275" y="330" font-family="Georgia, Segoe UI, serif" font-weight="700" font-size="62" fill="#FFFFFF">Your Own GitHub Site.</text>
+  <text x="275" y="384" font-family="Segoe UI, Arial, sans-serif" font-weight="400" font-size="24" fill="#A9D6CC">Clinical cases · Verified QR per case · Bilingual portfolio · Insights</text>
+
+  <rect x="275" y="440" width="360" height="62" rx="20" fill="#C4A052"/>
+  <text x="455" y="480" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-weight="700" font-size="24" fill="#0F172A">Sign in with Google · Free</text>
+  <text x="665" y="478" font-family="Segoe UI, Arial, sans-serif" font-weight="600" font-size="22" fill="#D7F0EA">One account · Your own repository</text>
+
+  <text x="1100" y="562" text-anchor="end" font-family="Segoe UI, Arial, sans-serif" font-weight="600" font-size="20" fill="#C4A052">DentalisFolio</text>
+</svg>
