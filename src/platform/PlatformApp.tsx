@@ -19,6 +19,7 @@ import {
   createOAuthState,
   extractFunctionError,
   githubAuthorizeUrl,
+  isPlatformOwnerEmail,
 } from './platformUtils';
 import {
   githubCallbackUrl,
@@ -225,6 +226,42 @@ VITE_GITHUB_CLIENT_ID=<GitHub OAuth App client id>`}</pre>
           <li>انشر الدوال <span dir="ltr" className="font-mono">github-link</span> و<span dir="ltr" className="font-mono">sync-site</span> و<span dir="ltr" className="font-mono">publish-case</span> مع أسرارها.</li>
           <li>اضبط ملف <span dir="ltr" className="font-mono">.env</span> وأعد البناء والنشر — التفاصيل في <span dir="ltr" className="font-mono">docs/DEPLOYMENT.md</span>.</li>
         </ol>
+      </div>
+    </div>
+  );
+}
+
+/** Shown when a platform-development account signs in by mistake. */
+function BlockedAccountScreen({ email, onLogout }: { email: string; onLogout: () => void }) {
+  return (
+    <div className="flex min-h-screen items-center justify-center bg-[#F6F8F7] bg-clinical-grid p-6 text-slate-900 dark:bg-[#0B1312] dark:text-slate-100">
+      <div className="w-full max-w-lg space-y-4 rounded-3xl border border-amber-300/70 bg-white p-6 text-center shadow-sm dark:border-amber-500/30 dark:bg-slate-900">
+        <div className="flex justify-center">
+          <BrandMark size="lg" />
+        </div>
+        <h1 className="text-xl font-extrabold">هذا حساب تطوير المنصة — لا يمكن إنشاء موقع طبيب عليه</h1>
+        <p className="text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+          أنت مسجّل الدخول بالبريد <span dir="ltr" className="font-mono">{email}</span>، وهو حساب
+          مخصّص لتطوير وإدارة منصة DentalisFolio فقط.
+        </p>
+        <p className="rounded-2xl bg-amber-50 px-4 py-3 text-xs leading-relaxed text-amber-900 dark:bg-amber-950/40 dark:text-amber-100">
+          المنصة (بوابة الإدارة) وموقع الطبيب العام يجب أن يكونا بحسابين منفصلين. سجّل الخروج ثم ادخل
+          بحساب Google طبيب مختلف، واربط حساب GitHub طبيبًا آخر (وليس حساب تطوير المنصة{' '}
+          <span dir="ltr" className="font-mono">NuclearMindSys</span>).
+        </p>
+        <p className="text-[11px] leading-relaxed text-slate-400 dark:text-slate-500">
+          لتغيير هذا الشرط لاحقًا: عدّل <span dir="ltr" className="font-mono">PLATFORM_OWNER_EMAILS</span>{' '}
+          في <span dir="ltr" className="font-mono">src/platform/platformUtils.ts</span> و{' '}
+          <span dir="ltr" className="font-mono">PLATFORM_OWNER_LOGINS</span> في أسرار الدوال.
+        </p>
+        <button
+          type="button"
+          onClick={onLogout}
+          className="inline-flex items-center gap-2 rounded-2xl bg-[#0D5C53] px-5 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-[#09423C]"
+        >
+          <LogOut className="h-4 w-4" />
+          تسجيل الخروج
+        </button>
       </div>
     </div>
   );
@@ -502,6 +539,13 @@ export default function PlatformApp() {
   if (!authReady) return <LoadingScreen text="جارٍ التحقق من الجلسة…" />;
   if (!session) {
     return <Landing notice={notice} onGoogleLogin={handleGoogleLogin} busy={loginBusy} />;
+  }
+  // Platform-development accounts can sign in to work on the platform, but they
+  // must never create/own a public doctor site.
+  if (isPlatformOwnerEmail(session.user.email)) {
+    return (
+      <BlockedAccountScreen email={session.user.email ?? ''} onLogout={handleLogout} />
+    );
   }
   if (siteLoading && !site) return <LoadingScreen text="جارٍ تحميل بيانات موقعك…" />;
 

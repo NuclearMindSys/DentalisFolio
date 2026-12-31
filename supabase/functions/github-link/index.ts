@@ -34,6 +34,22 @@ const GITHUB_CLIENT_ID = Deno.env.get('GITHUB_CLIENT_ID') ?? '';
 const GITHUB_CLIENT_SECRET = Deno.env.get('GITHUB_CLIENT_SECRET') ?? '';
 const ENC_KEY = Deno.env.get('GITHUB_TOKEN_ENC_KEY') ?? '';
 
+/**
+ * Platform-development accounts are blocked from provisioning public doctor
+ * sites (the platform repo and a doctor site must belong to separate accounts).
+ * Comma-separated lists; defaults match this deployment. Override with secrets.
+ */
+const PLATFORM_OWNER_LOGINS = (Deno.env.get('PLATFORM_OWNER_LOGINS') ?? 'NuclearMindSys')
+  .split(',')
+  .map((item) => item.trim().toLowerCase())
+  .filter(Boolean);
+const PLATFORM_OWNER_EMAILS = (Deno.env.get('PLATFORM_OWNER_EMAILS') ?? 'mohammad.ah.ra@gmail.com')
+  .split(',')
+  .map((item) => item.trim().toLowerCase())
+  .filter(Boolean);
+const OWNER_BLOCKED_MESSAGE =
+  'هذا حساب تطوير المنصة ولا يمكن إنشاء موقع طبيب عام عليه — سجّل الخروج واستخدم حساب طبيب مختلف.';
+
 const DEPLOY_WORKFLOW = `name: Deploy DentalisFolio site
 
 on:
@@ -130,6 +146,9 @@ Deno.serve(async (req) => {
   try {
     const user = await requireUser(req);
     if (!user) return jsonResponse({ error: 'Unauthorized.' }, 401);
+    if (user.email && PLATFORM_OWNER_EMAILS.includes(user.email.trim().toLowerCase())) {
+      return jsonResponse({ error: OWNER_BLOCKED_MESSAGE }, 403);
+    }
     if (!GITHUB_CLIENT_ID || !GITHUB_CLIENT_SECRET || !ENC_KEY) {
       return jsonResponse({ error: 'Server secrets for GitHub OAuth are missing.' }, 500);
     }
@@ -174,6 +193,14 @@ Deno.serve(async (req) => {
 
     try {
       const login = await getAuthenticatedLogin(token);
+      if (PLATFORM_OWNER_LOGINS.includes(login.toLowerCase())) {
+        const message = `هذا حساب GitHub الخاص بتطوير المنصة (${login}) ولا يمكن إنشاء موقع طبيب عام عليه — اربط حساب GitHub طبيبًا آخر.`;
+        await admin
+          .from('sites')
+          .update({ status: 'error', error_message: message })
+          .eq('id', site.id);
+        return jsonResponse({ error: message }, 403);
+      }
       const owner = login; // the repository always lives in the doctor's own account
       const existingOwner = typeof site.github_owner === 'string' ? site.github_owner : '';
       const existingRepo = typeof site.github_repo === 'string' ? site.github_repo : '';

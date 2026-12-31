@@ -6,6 +6,8 @@ import {
   createOAuthState,
   extractFunctionError,
   githubAuthorizeUrl,
+  isPlatformOwnerEmail,
+  isPlatformOwnerGithubLogin,
   profileFromGoogleUser,
   profileFromSiteRow,
 } from '../../platform/platformUtils';
@@ -123,6 +125,27 @@ describe('createEmptyProfile', () => {
     expect(profile.email).toBe('a@b.c');
     expect(profile.socials).toEqual([]);
     expect(profile.bookingUrl).toBe('');
+  });
+});
+
+describe('platform-development account guard', () => {
+  it('blocks the platform owner email (case-insensitive, trimmed)', () => {
+    expect(isPlatformOwnerEmail('mohammad.ah.ra@gmail.com')).toBe(true);
+    expect(isPlatformOwnerEmail('  Mohammad.AH.RA@Gmail.com ')).toBe(true);
+  });
+
+  it('does not block regular doctor emails', () => {
+    expect(isPlatformOwnerEmail('dr.salma@example.com')).toBe(false);
+    expect(isPlatformOwnerEmail('')).toBe(false);
+    expect(isPlatformOwnerEmail(null)).toBe(false);
+    expect(isPlatformOwnerEmail(undefined)).toBe(false);
+  });
+
+  it('blocks the platform GitHub login (NuclearMindSys) but not doctor logins', () => {
+    expect(isPlatformOwnerGithubLogin('NuclearMindSys')).toBe(true);
+    expect(isPlatformOwnerGithubLogin('nuclearmindsys')).toBe(true);
+    expect(isPlatformOwnerGithubLogin('dr-salma')).toBe(false);
+    expect(isPlatformOwnerGithubLogin('')).toBe(false);
   });
 });
 

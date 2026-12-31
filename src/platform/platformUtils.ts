@@ -5,6 +5,26 @@ import type { SiteRow } from './types';
 
 export const PLATFORM_BRAND = 'DentalisFolio';
 
+/**
+ * Platform-development accounts must NEVER own a public doctor site: the
+ * platform portal (NuclearMindSys/DentalisFolio) and a doctor's site are two
+ * separate roles. If one of these accounts signs in, the portal shows a clear
+ * block screen and the `github-link` Edge Function refuses to link their
+ * GitHub account. To allow one of them later, remove it from these lists (and
+ * from the PLATFORM_OWNER_EMAILS / PLATFORM_OWNER_LOGINS Edge Function secrets)
+ * then redeploy.
+ */
+export const PLATFORM_OWNER_EMAILS = ['mohammad.ah.ra@gmail.com'];
+export const PLATFORM_OWNER_GITHUB_LOGINS = ['nuclearmindsys'];
+
+export function isPlatformOwnerEmail(email: string | null | undefined): boolean {
+  return PLATFORM_OWNER_EMAILS.includes((email ?? '').trim().toLowerCase());
+}
+
+export function isPlatformOwnerGithubLogin(login: string | null | undefined): boolean {
+  return PLATFORM_OWNER_GITHUB_LOGINS.includes((login ?? '').trim().toLowerCase());
+}
+
 /** Complete profile object with empty defaults; pass overrides for partial data. */
 export function createEmptyProfile(overrides: Partial<DoctorProfile> = {}): DoctorProfile {
   return {

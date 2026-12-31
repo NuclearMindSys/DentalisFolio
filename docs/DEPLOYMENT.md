@@ -40,6 +40,7 @@
    (الصفحة الثابتة `public/oauth-github.html` تعيد توجيه `code/state` إلى المنصة بأسماء `gh_code/gh_state` حتى لا تتعارض مع PKCE الخاص بـ Supabase).
 4. احتفظ بـ **Client ID** (يُستخدم في متغيرات البناء `VITE_GITHUB_CLIENT_ID`) و**Client Secret** (سرّ للدوال فقط).
 5. الصلاحيات المطلوبة وقت الموافقة: `public_repo` (إنشاء/كتابة مستودعات عامة في حساب الطبيب) + `workflow` (لازم لدفع ملف `.github/workflows/deploy.yml` الذي ينشر موقع الطبيب على GitHub Pages تلقائياً).
+6. **حسابات تطوير المنصة محظورة من إنشاء موقع طبيب عام**: البريد `mohammad.ah.ra@gmail.com` وحساب GitHub `NuclearMindSys` — عند الدخول بهما تظهر شاشة «هذا حساب تطوير المنصة» ولا يمكن الربط/الإنشاء (الحماية مطبّقة في الواجهة وفي دالة `github-link`). لتغيير ذلك: عدّل `PLATFORM_OWNER_EMAILS` في `src/platform/platformUtils.ts` وأعد نشر المنصة، وعدّل سرّي `PLATFORM_OWNER_LOGINS` / `PLATFORM_OWNER_EMAILS` في الدوال (`supabase secrets set ...`).
 
 > إن أعاد GitHub خطأ 403 عند تفعيل Pages على مستودع الطبيب، غيّر الصلاحية إلى `repo` في `githubAuthorizeUrl` (`src/platform/platformUtils.ts`) وأعد البناء — راجع «استكشاف الأخطاء».
 
