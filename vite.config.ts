@@ -21,16 +21,38 @@ export default defineConfig({
         globPatterns: ['**/*.{js,css,html,svg,png,txt,webmanifest}'],
         // Platform-only / excluded-from-template files must not be precached:
         // doctor-site repos do not contain them, and a precache 404 aborts SW install.
+        // index.html is intentionally NOT precached: GitHub Pages serves it with
+        // max-age=600, so a stale cached HTML would reference chunk hashes that
+        // no longer exist after a deployment (dynamic import failures). Instead
+        // navigations are NetworkFirst with HTTP cache bypassed → always fresh HTML.
         globIgnores: [
           'oauth-github.html',
           'og-image.svg',
           'template-manifest.json',
           'assets/PlatformApp-*.js',
+          'index.html',
         ],
+        // No precache-based navigation fallback (index.html is not precached);
+        // the NetworkFirst navigation route below handles page loads instead.
+        navigateFallback: null,
         cleanupOutdatedCaches: true,
         clientsClaim: true,
         skipWaiting: true,
         runtimeCaching: [
+          {
+            // Always fetch the HTML shell from the network (bypassing both the
+            // SW cache and the browser HTTP cache) so the page always references
+            // the current deployment's hashed assets. Offline falls back to the
+            // last successfully visited HTML.
+            urlPattern: ({ request }) => request.mode === 'navigate',
+            handler: 'NetworkFirst',
+            options: {
+              cacheName: 'dentalisfolio-pages',
+              networkTimeoutSeconds: 4,
+              fetchOptions: { cache: 'no-store' },
+              expiration: { maxEntries: 4 },
+            },
+          },
           {
             // Doctor sites keep their whole portfolio in data/site.json: always
             // try the network first so new publications show up immediately,
@@ -40,6 +62,7 @@ export default defineConfig({
             options: {
               cacheName: 'dentalisfolio-site-data',
               networkTimeoutSeconds: 4,
+              fetchOptions: { cache: 'no-store' },
               expiration: { maxEntries: 4 },
             },
           },
