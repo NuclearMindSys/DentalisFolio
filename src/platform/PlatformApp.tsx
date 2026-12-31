@@ -5,6 +5,7 @@ import {
   Github,
   Loader2,
   LogIn,
+  LogOut,
   QrCode,
   ShieldCheck,
   User,
